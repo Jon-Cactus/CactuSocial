@@ -27,7 +27,7 @@ def index(request):
     return post_paginator(
         request,
         query=Post.objects.select_related("profile").order_by("-timestamp"),
-        template="network/index.html",
+        template="cactusocial_app/index.html",
         title="All Posts",
     )
 
@@ -36,7 +36,7 @@ def following_posts(request):
     return post_paginator(
         request,
         query=Post.objects.select_related("profile").filter(profile__in=request.user.profile.following.all()).order_by("-timestamp"),
-        template="network/following.html",
+        template="cactusocial_app/following.html",
         title="Following",
     )
 
@@ -53,7 +53,7 @@ def profile(request, username):
     return post_paginator(
         request,
         query=user_obj.profile.posts.select_related("profile").order_by("-timestamp"),
-        template="network/profile.html",
+        template="cactusocial_app/profile.html",
         title=f"{user_obj.username}'s Profile",
         user_obj=user_obj,
         is_following=is_following
@@ -73,11 +73,11 @@ def login_view(request):
             login(request, user)
             return HttpResponseRedirect(reverse("index"))
         else:
-            return render(request, "network/login.html", {
+            return render(request, "cactusocial_app/login.html", {
                 "message": "Invalid username and/or password."
             })
     else:
-        return render(request, "network/login.html")
+        return render(request, "cactusocial_app/login.html")
 
 
 def logout_view(request):
@@ -94,7 +94,7 @@ def register(request):
         password = request.POST["password"]
         confirmation = request.POST["confirmation"]
         if password != confirmation:
-            return render(request, "network/register.html", {
+            return render(request, "cactusocial_app/register.html", {
                 "message": "Passwords must match."
             })
 
@@ -104,13 +104,13 @@ def register(request):
             user.save()
             Profile.objects.create(user=user)
         except IntegrityError:
-            return render(request, "network/register.html", {
+            return render(request, "cactusocial_app/register.html", {
                 "message": "Username already taken."
             })
         login(request, user)
         return HttpResponseRedirect(reverse("profile_setup"))
     else:
-        return render(request, "network/register.html")
+        return render(request, "cactusocial_app/register.html")
     
 
 def profile_setup(request):
@@ -121,7 +121,7 @@ def profile_setup(request):
             return redirect("index")
     else:
         form = ProfileForm(instance=request.user.profile)
-    return render(request, "network/profile_setup.html", {"form": form})
+    return render(request, "cactusocial_app/profile_setup.html", {"form": form})
     
 
 """

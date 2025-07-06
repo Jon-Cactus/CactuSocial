@@ -1,4 +1,4 @@
-{% extends "network/layout.html" %}
+{% extends "cactusocial_app/layout.html" %}
 {% load static %}
 {% block title %}All Posts{% endblock %}
 {% block body %}
@@ -15,9 +15,9 @@
             </div>
         </form>
     </div>
-    {% include "network/partials/load_posts.html" with page_obj=page_obj %}
+    {% include "cactusocial_app/partials/load_posts.html" with page_obj=page_obj %}
 {% endblock %}
 {% block script %}
-    <script src="{% static 'network/api.js' %}"></script>
-    <script src="{% static 'network/post.js' %}"></script>
+    <script src="{% static 'cactusocial_app/api.js' %}"></script>
+    <script src="{% static 'cactusocial_app/post.js' %}"></script>
 {% endblock %}

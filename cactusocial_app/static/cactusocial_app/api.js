@@ -24,8 +24,7 @@ const post = async () => {
         });
         const data = await response.json();
         if (response.ok) {
-            document.querySelector('#content').value = '';
-            alert(data.message);
+            document.getElementById('post-content').value = '';
             window.location.reload();
         } else {
             alert(`Error: ${data.error}`)
