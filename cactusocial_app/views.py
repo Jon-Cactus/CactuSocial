@@ -2,9 +2,9 @@ import json
 from django.contrib.auth import authenticate, login, logout
 from django.contrib.auth.decorators import login_required
 from django.core.paginator import Paginator
-from django.db import IntegrityError
+from django.db import IntegrityError, transaction
 from django.http import HttpResponse, HttpResponseRedirect, JsonResponse
-from django.shortcuts import render, redirect
+from django.shortcuts import get_object_or_404, render, redirect
 from django.urls import reverse
 from django.views.decorators.http import require_POST, require_http_methods
 from django.utils import timezone
@@ -41,11 +41,8 @@ def following_posts(request):
     )
 
 def profile(request, username):
-    try:
-        user_obj = User.objects.get(username=username)
-    except User.DoesNotExist:
-        pass # TODO render error page
-    
+    user_obj = get_object_or_404(User, username=username)
+
     is_following = None # Handle anonymous users
     if request.user.is_authenticated:
         is_following = user_obj.profile in request.user.profile.following.all()
@@ -100,9 +97,11 @@ def register(request):
 
         # Attempt to create new user
         try:
-            user = User.objects.create_user(username, email, password)
-            user.save()
-            Profile.objects.create(user=user)
+            # The post_save signal in models.py creates the user's Profile.
+            # atomic() keeps a duplicate-username failure from breaking the
+            # surrounding transaction, so the error page can still render.
+            with transaction.atomic():
+                user = User.objects.create_user(username, email, password)
         except IntegrityError:
             return render(request, "cactusocial_app/register.html", {
                 "message": "Username already taken."
@@ -129,19 +128,17 @@ API endpoints
 """
 
 @login_required
+@require_POST # Django parses form and file data only for POST, so PUT would arrive empty
 def update_profile(request):
-    if request.method == "POST" or "PUT":
-        form = ProfileForm(request.POST, request.FILES, instance=request.user.profile)
-        if form.is_valid():
-            form.save()
-            return JsonResponse({
-                "success": True,
-                "profile_picture_url": request.user.profile.profile_picture_url if request.user.profile.profile_picture_url else None,
-                "bio": request.user.profile.bio if request.user.profile.bio else None
-            })
-        else:
-            return JsonResponse({"success": False, "errors": form.errors})
-    return JsonResponse({"success": False, "error": "Invalid request method"}, status=400)
+    form = ProfileForm(request.POST, request.FILES, instance=request.user.profile)
+    if form.is_valid():
+        form.save()
+        return JsonResponse({
+            "success": True,
+            "profile_picture_url": request.user.profile.profile_picture_url if request.user.profile.profile_picture_url else None,
+            "bio": request.user.profile.bio if request.user.profile.bio else None
+        })
+    return JsonResponse({"success": False, "errors": form.errors}, status=400)
 
 
 @login_required

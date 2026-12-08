@@ -1,6 +1,5 @@
 from django.test import TestCase, Client
 from .models import User, Post, Comment
-from selenium import webdriver
 # Create your tests here.
 
 class UserTestCase(TestCase):

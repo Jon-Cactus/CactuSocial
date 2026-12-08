@@ -4,4 +4,5 @@
 __pycache__/
 venv/
 staticfiles/
-*.pyc
+*.pycdb.sqlite3
+media/

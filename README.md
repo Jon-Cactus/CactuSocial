@@ -20,7 +20,7 @@ The application is architected as a server-rendered Django project, enhanced wit
 ## Technology Stack
 
 * **Backend:** Python, Django
-* **Database:** PostgreSQL
+* **Database:** PostgreSQL (via Docker Compose), SQLite for quick local runs
 * **Frontend:** Vanilla JavaScript (ES6+), HTML5, CSS3
 * **Styling:** Bootstrap 4 & Custom CSS (About 5:95 ratio respectively)
 * **Image Processing:** Pillow

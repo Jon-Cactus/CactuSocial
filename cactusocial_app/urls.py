@@ -1,7 +1,7 @@
 
-from django.urls import path
+from django.urls import path, re_path
 from django.conf import settings
-from django.conf.urls.static import static
+from django.views.static import serve
 from . import views
 
 urlpatterns = [
@@ -24,5 +24,9 @@ urlpatterns = [
     path("post/<int:post_id>/comment", views.comment, name="comment"),
     path("post/<int:comment_id>/reply", views.comment_reply, name="comment_reply"),
     path("comment/<int:comment_id>/like", views.like_comment, name="like_comment"),
-    path("comment/<int:comment_id>/unlike", views.unlike_comment, name="unlike_comment")
-] + static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)
+    path("comment/<int:comment_id>/unlike", views.unlike_comment, name="unlike_comment"),
+
+    # Uploaded profile pictures. `static()` only serves media when DEBUG=True,
+    # so serve MEDIA_ROOT directly; WhiteNoise covers static files only.
+    re_path(r"^media/(?P<path>.*)$", serve, {"document_root": settings.MEDIA_ROOT}),
+]
