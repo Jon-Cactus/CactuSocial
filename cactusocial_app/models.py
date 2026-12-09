@@ -1,5 +1,7 @@
 from django.contrib.auth.models import AbstractUser
 from django.db import models
+from django.db.models.signals import post_save
+from django.dispatch import receiver
 
 
 class User(AbstractUser):
@@ -76,3 +78,12 @@ class CommentReply(models.Model):
 
     class Meta:
         ordering = ['-timestamp']
+
+
+@receiver(post_save, sender=User)
+def create_profile(sender, instance, created, raw=False, **kwargs):
+    """Give every new user a Profile, however the user is created
+    (registration, createsuperuser, the admin or tests). Skipped for fixture
+    loading (raw), where the fixture supplies its own profiles."""
+    if created and not raw:
+        Profile.objects.get_or_create(user=instance)

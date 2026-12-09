@@ -1,7 +1,7 @@
 FROM python:3.12-slim
 
 # Reduce container size and performance
-ENV PYTHONDONTWRITEBYCODE 1
+ENV PYTHONDONTWRITEBYTECODE 1
 # Help with debugging by printing logs immediately
 ENV PYTHONUNBUFFERED 1
 

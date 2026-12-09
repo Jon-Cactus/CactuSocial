@@ -22,7 +22,8 @@ document.addEventListener('DOMContentLoaded', function() {
         postsDiv.querySelectorAll('.edit-btn').forEach(element => {
             element.addEventListener('click', (event) => { // Add event listeners to each btn
                 const postDiv = event.target.closest('.post-div');
-                let postText = postDiv.querySelector('.post-text').innerHTML; // Grab post text
+                // textContent, not innerHTML: innerHTML returns `&` as `&amp;`, which would be saved into the post
+                let postText = postDiv.querySelector('.post-text').textContent; // Grab post text
                 const postTextDiv = postDiv.querySelector('.post-text-div');
                 const editBtn = postDiv.querySelector('.edit-btn');
                 const editFormDiv = postDiv.querySelector('.edit-form-div');
@@ -71,8 +72,9 @@ document.addEventListener('DOMContentLoaded', function() {
                         const result = await editPost(postId, updatedContent);
                         if (result.success) { // Ensure result has been successfully retrieved
                             // Update UI with new post information without reloading
-                            postDiv.querySelector('.post-text').innerHTML = result.post.content;
-                            postDiv.querySelector('.edited-timestamp-txt').innerHTML = `(edited ${result.post.edited_timestamp})`;
+                            // textContent so the post is shown as text, never parsed as HTML
+                            postDiv.querySelector('.post-text').textContent = result.post.content;
+                            postDiv.querySelector('.edited-timestamp-txt').textContent = `(edited ${result.post.edited_timestamp})`;
                             // Toggle on default post display and edit button
                             postTextDiv.style.display = 'block';
                             editBtn.style.display = 'block';
