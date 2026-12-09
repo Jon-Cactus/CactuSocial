@@ -127,6 +127,10 @@ else:
 DEFAULT_AUTO_FIELD = 'django.db.models.AutoField'
 AUTH_USER_MODEL = "cactusocial_app.User"
 
+# Where @login_required sends logged-out visitors (Django's default,
+# /accounts/login/, doesn't exist in this app)
+LOGIN_URL = 'login'
+
 # Password validation
 # https://docs.djangoproject.com/en/3.0/ref/settings/#auth-password-validators
 

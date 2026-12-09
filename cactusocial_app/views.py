@@ -112,6 +112,7 @@ def register(request):
         return render(request, "cactusocial_app/register.html")
     
 
+@login_required
 def profile_setup(request):
     if request.method == "POST":
         form = ProfileForm(request.POST, request.FILES, instance=request.user.profile)
@@ -322,7 +323,7 @@ def follow(request, username):
 
     try: # Ensure user exists
         target_user = Profile.objects.get(user__username=username)
-    except User.DoesNotExist:
+    except Profile.DoesNotExist:
         return JsonResponse({"error": "User not found."}, status=404)
     
     # Check edge cases
@@ -343,7 +344,7 @@ def unfollow(request, username):
 
     try: # Ensure user exists
         target_user = Profile.objects.get(user__username=username)
-    except User.DoesNotExist:
+    except Profile.DoesNotExist:
         return JsonResponse({"error": "User not found"}, status=404)
     
     # Check edge cases
